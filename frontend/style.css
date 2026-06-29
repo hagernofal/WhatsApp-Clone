@@ -6,22 +6,184 @@
 }
 
 body {
-  background: #111b21;
+  background: linear-gradient(135deg, #111b21, #0f2f2b);
   height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+}
+
+.name-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 15, 17, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 20px;
+}
+
+.name-modal.hidden,
+.modal.hidden {
+  display: none;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 15, 17, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 20px;
+}
+
+.name-modal-card,
+.modal-card {
+  width: min(92vw, 420px);
+  background: #fff;
+  border-radius: 18px;
+  padding: 28px 24px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.name-modal-card h2 {
+  color: #075E54;
+  margin-bottom: 8px;
+  font-size: 24px;
+}
+
+.name-modal-card p {
+  color: #667781;
+  margin-bottom: 18px;
+  font-size: 14px;
+}
+
+.name-modal-card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d0d7de;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  outline: none;
+}
+
+.name-modal-card input:focus {
+  border-color: #25D366;
+  box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.18);
+}
+
+.name-modal-card button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.name-modal-card button:hover {
+  filter: brightness(1.05);
+}
+
+.modal-card {
+  width: min(92vw, 430px);
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.25);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.modal-header h3 {
+  color: #075E54;
+  font-size: 20px;
+}
+
+.modal-close {
+  border: none;
+  background: #f0f2f5;
+  color: #667781;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.modal-card p {
+  color: #667781;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.modal-card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d0d7de;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  outline: none;
+  font-size: 15px;
+}
+
+.modal-card input:focus {
+  border-color: #25D366;
+  box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.18);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #25D366, #128C7E);
+  color: #fff;
+}
+
+.secondary-btn {
+  background: #f0f2f5;
+  color: #111b21;
 }
 
 .app {
   width: 100%;
   max-width: 1100px;
   height: 92vh;
-  display: flex;
+  display: none;
   background: #fff;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+
+.app.is-ready {
+  display: flex;
 }
 
 .sidebar {

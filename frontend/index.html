@@ -7,17 +7,39 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="name-modal" id="nameModal">
+    <div class="name-modal-card">
+      <h2>Enter your name</h2>
+      <input type="text" id="nameInput" placeholder="Enter your name here..." maxlength="20" autocomplete="name" />
+      <button id="nameSubmitBtn" type="button">start chatting</button>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="newGroupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Create new group</h3>
+        <button type="button" class="modal-close" id="closeNewGroupBtn">✕</button>
+      </div>
+      <input type="text" id="newGroupInput" placeholder="group name ..." maxlength="25" />
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" id="cancelNewGroupBtn">cancle</button>
+        <button type="button" class="primary-btn" id="createGroupBtn">Create</button>
+      </div>
+    </div>
+  </div>
 
   <div class="app">
 
     <aside class="sidebar">
       <div class="sidebar-header">
-        <div class="avatar me">A</div>
+        <div class="avatar me" id="userAvatar">A</div>
         <h2>My Chats</h2>
         <button id="newGroupBtn" class="icon-btn" title="add group">➕</button>
       </div>
 
       <ul class="chat-list" id="chatList">
+        <div class="dm-header">public groups</div>
   <li class="chat-item active" data-room="general">
     <div class="avatar">#</div>
     <div class="chat-info">

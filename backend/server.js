@@ -5,19 +5,20 @@ const cors = require("cors");
 
 const app = express();
 app.use(cors());
-
 const server = http.createServer(app);
-
 const io = new Server(server, {
   cors: {
     origin: "*",
   },
 });
+
 const roomUsers = {};
 const onlineUsers = {};
+
 function getRoomUsersList(room) {
   return roomUsers[room] ? Array.from(roomUsers[room]) : [];
 }
+
 io.on("connection", (socket) => {
   console.log("New client connected:", socket.id);
 

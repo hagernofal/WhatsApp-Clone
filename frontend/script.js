@@ -1,23 +1,58 @@
 const socket = io("http://localhost:3000");
 
-let username = prompt("enter your name:") || "guest";
+const nameModal = document.getElementById("nameModal");
+const nameInput = document.getElementById("nameInput");
+const nameSubmitBtn = document.getElementById("nameSubmitBtn");
+const app = document.querySelector(".app");
 
-let currentRoom = "general"; 
-let chatMode = "group"; 
-let currentPrivateUser = null; 
+let username = "";
+let currentRoom = "general";
+let chatMode = "group";
+let currentPrivateUser = null;
 
 const privateMessages = {};
-const unreadCounts = {}; 
+const unreadCounts = {};
+const dmOrder = [];
+
 const messagesEl = document.getElementById("messages");
 const messageForm = document.getElementById("messageForm");
 const messageInput = document.getElementById("messageInput");
 const currentRoomName = document.getElementById("currentRoomName");
 const currentRoomStatus = document.getElementById("currentRoomStatus");
 const dmList = document.getElementById("dmList");
+const userAvatar = document.getElementById("userAvatar");
+
+function updateUserAvatar() {
+  if (!userAvatar) return;
+  userAvatar.textContent = username ? username.charAt(0).toUpperCase() : "A";
+}
+
+function startChat() {
+  username = nameInput.value.trim() || "guest";
+  updateUserAvatar();
+  nameModal.classList.add("hidden");
+  app.classList.add("is-ready");
+  nameInput.value = "";
+
+  if (socket.connected) {
+    joinRoom(currentRoom);
+  }
+}
+
+nameSubmitBtn.addEventListener("click", startChat);
+nameInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    startChat();
+  }
+});
+nameInput.focus();
 
 socket.on("connect", () => {
-  console.log("✅ Connected:", socket.id);
-  joinRoom(currentRoom);
+  console.log("Connected:", socket.id);
+  if (username) {
+    joinRoom(currentRoom);
+  }
 });
 
 function joinRoom(room) {
@@ -33,6 +68,7 @@ function joinRoom(room) {
 socket.on("message", (data) => {
   if (chatMode === "group") {
     renderGroupMessage(data);
+    moveGroupItemToTop(currentRoom);
   }
 });
 
@@ -70,7 +106,7 @@ function renderGroupMessage(data) {
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 
-socket.on("onlineUsers", (users) => {
+function renderOnlineUsers(users) {
   dmList.innerHTML = "";
 
   const otherUsers = users.filter((u) => u !== username);
@@ -101,7 +137,31 @@ socket.on("onlineUsers", (users) => {
     dmList.appendChild(li);
     updateDmBadge(otherUser);
   });
+}
+
+socket.on("onlineUsers", (users) => {
+  const onlineOtherUsers = users.filter((u) => u !== username);
+  const existingUsers = dmOrder.filter((u) => onlineOtherUsers.includes(u));
+  const newUsers = onlineOtherUsers.filter((u) => !existingUsers.includes(u));
+  dmOrder.length = 0;
+  dmOrder.push(...existingUsers, ...newUsers);
+  renderOnlineUsers(dmOrder);
 });
+
+function moveDmToTop(otherUser) {
+  const index = dmOrder.indexOf(otherUser);
+  if (index !== -1) dmOrder.splice(index, 1);
+  dmOrder.unshift(otherUser);
+}
+
+function moveGroupItemToTop(room) {
+  const chatList = document.getElementById("chatList");
+  const item = chatList.querySelector(`.chat-item[data-room="${room}"]`);
+  const header = chatList.querySelector(".dm-header");
+  if (item && header && header.nextElementSibling !== item) {
+    chatList.insertBefore(item, header.nextElementSibling);
+  }
+}
 
 function openPrivateChat(otherUser) {
   chatMode = "private";
@@ -116,7 +176,7 @@ function openPrivateChat(otherUser) {
   if (dmItem) dmItem.classList.add("active");
 
   currentRoomName.textContent = otherUser;
-  currentRoomStatus.textContent = "private chat";
+  currentRoomStatus.textContent = "online";
 
   messagesEl.innerHTML = "";
 
@@ -125,6 +185,8 @@ function openPrivateChat(otherUser) {
 
   unreadCounts[otherUser] = 0;
   updateDmBadge(otherUser);
+  moveDmToTop(otherUser);
+  renderOnlineUsers(dmOrder);
 }
 
 socket.on("privateMessage", (data) => {
@@ -142,6 +204,9 @@ socket.on("privateMessage", (data) => {
     unreadCounts[otherUser] = (unreadCounts[otherUser] || 0) + 1;
     updateDmBadge(otherUser);
   }
+
+  moveDmToTop(otherUser);
+  renderOnlineUsers(dmOrder);
 });
 
 function renderPrivateMessage(data) {
@@ -166,8 +231,11 @@ messageForm.addEventListener("submit", (e) => {
 
   if (chatMode === "group") {
     socket.emit("chatMessage", text);
+    moveGroupItemToTop(currentRoom);
   } else if (chatMode === "private" && currentPrivateUser) {
     socket.emit("privateMessage", { to: currentPrivateUser, text });
+    moveDmToTop(currentPrivateUser);
+    renderOnlineUsers(dmOrder);
   }
 
   messageInput.value = "";
@@ -189,12 +257,28 @@ chatItems.forEach((item) => {
 
 const newGroupBtn = document.getElementById("newGroupBtn");
 const chatList = document.getElementById("chatList");
+const newGroupModal = document.getElementById("newGroupModal");
+const newGroupInput = document.getElementById("newGroupInput");
+const createGroupBtn = document.getElementById("createGroupBtn");
+const cancelNewGroupBtn = document.getElementById("cancelNewGroupBtn");
+const closeNewGroupBtn = document.getElementById("closeNewGroupBtn");
 
-newGroupBtn.addEventListener("click", () => {
-  const groupName = prompt("enter name of new group:");
-  if (!groupName || groupName.trim() === "") return;
+function openNewGroupModal() {
+  newGroupModal.classList.remove("hidden");
+  newGroupInput.value = "";
+  newGroupInput.focus();
+}
 
-  const roomId = groupName.trim().toLowerCase().replace(/\s+/g, "-");
+function closeNewGroupModal() {
+  newGroupModal.classList.add("hidden");
+  newGroupInput.value = "";
+}
+
+function createNewGroup() {
+  const groupName = newGroupInput.value.trim();
+  if (!groupName) return;
+
+  const roomId = groupName.toLowerCase().replace(/\s+/g, "-");
 
   const li = document.createElement("li");
   li.className = "chat-item";
@@ -221,7 +305,22 @@ newGroupBtn.addEventListener("click", () => {
     .querySelectorAll(".chat-item")
     .forEach((i) => i.classList.remove("active"));
   li.classList.add("active");
+  closeNewGroupModal();
   joinRoom(roomId);
+}
+
+newGroupBtn.addEventListener("click", openNewGroupModal);
+createGroupBtn.addEventListener("click", createNewGroup);
+cancelNewGroupBtn.addEventListener("click", closeNewGroupModal);
+closeNewGroupBtn.addEventListener("click", closeNewGroupModal);
+newGroupInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    createNewGroup();
+  }
+});
+newGroupModal.addEventListener("click", (e) => {
+  if (e.target === newGroupModal) closeNewGroupModal();
 });
 
 function updateDmBadge(otherUser) {
