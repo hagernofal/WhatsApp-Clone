@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Clone</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="avatar me">A</div>
+        <h2>My Chats</h2>
+        <button id="newGroupBtn" class="icon-btn" title="add group">➕</button>
+      </div>
+
+      <ul class="chat-list" id="chatList">
+  <li class="chat-item active" data-room="general">
+    <div class="avatar">#</div>
+    <div class="chat-info">
+      <div class="chat-name">public group</div>
+      <div class="chat-last-msg">start chating...</div>
+    </div>
+  </li>
+  <li class="chat-item" data-room="studing">
+    <div class="avatar">#</div>
+    <div class="chat-info">
+      <div class="chat-name">studing group</div>
+      <div class="chat-last-msg">join to take about studing</div>
+    </div>
+  </li>
+  <li class="chat-item" data-room="family">
+    <div class="avatar">#</div>
+    <div class="chat-info">
+      <div class="chat-name">family group</div>
+      <div class="chat-last-msg">join to chat with family</div>
+    </div>
+  </li>
+</ul>
+<div class="dm-header">private chats </div>
+  <ul class="chat-list" id="dmList">
+    <li class="no-users">no one is online</li>
+  </ul>
+    </aside>
+    <main class="chat-window">
+      <div class="chat-header">
+  <div class="avatar">#</div>
+  <div class="chat-header-info">
+    <div class="chat-header-name" id="currentRoomName"> public group</div>
+    <div class="chat-header-status" id="currentRoomStatus">online</div>
+  </div>
+</div>
+
+      <div class="messages" id="messages">
+      </div>
+
+      <form class="message-form" id="messageForm">
+        <input type="text" id="messageInput" placeholder="اكتب رسالة..." autocomplete="off" />
+        <button type="submit" class="send-btn">➤</button>
+      </form>
+    </main>
+
+  </div>
+
+  <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
